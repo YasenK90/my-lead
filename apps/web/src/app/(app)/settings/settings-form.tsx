@@ -11,11 +11,10 @@ import {
 type SaveState = { kind: "idle" | "saving" | "saved" | "error"; message?: string };
 type TestState = { kind: "idle" | "testing" | "done"; message?: string; ok?: boolean };
 
-const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none";
-const label = "flex flex-col gap-1 text-sm font-medium text-zinc-700";
-const section = "rounded-lg border border-zinc-200 bg-white p-5 space-y-4";
-const sectionTitle = "text-base font-semibold text-zinc-900";
+const input = "field";
+const label = "flex flex-col gap-1 micro";
+const section = "panel p-5 space-y-4";
+const sectionTitle = "card-title";
 
 function Field({
   name,
@@ -169,7 +168,7 @@ export function SettingsForm({ initial }: { initial: SettingsPayload }) {
             type="button"
             onClick={() => runTest("smtp")}
             disabled={smtpTest.kind === "testing"}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            className="btn btn-secondary"
           >
             {smtpTest.kind === "testing" ? "Testing…" : "Test SMTP"}
           </button>
@@ -203,9 +202,7 @@ export function SettingsForm({ initial }: { initial: SettingsPayload }) {
           />
         </div>
         {smtpTest.kind === "done" && (
-          <p className={`text-sm ${smtpTest.ok ? "text-emerald-600" : "text-red-600"}`}>
-            {smtpTest.message}
-          </p>
+          <p className={`text-sm ${smtpTest.ok ? "text-ok" : "text-bad"}`}>{smtpTest.message}</p>
         )}
       </section>
 
@@ -216,7 +213,7 @@ export function SettingsForm({ initial }: { initial: SettingsPayload }) {
             type="button"
             onClick={() => runTest("imap")}
             disabled={imapTest.kind === "testing"}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            className="btn btn-secondary"
           >
             {imapTest.kind === "testing" ? "Testing…" : "Test IMAP"}
           </button>
@@ -244,9 +241,7 @@ export function SettingsForm({ initial }: { initial: SettingsPayload }) {
           />
         </div>
         {imapTest.kind === "done" && (
-          <p className={`text-sm ${imapTest.ok ? "text-emerald-600" : "text-red-600"}`}>
-            {imapTest.message}
-          </p>
+          <p className={`text-sm ${imapTest.ok ? "text-ok" : "text-bad"}`}>{imapTest.message}</p>
         )}
       </section>
 
@@ -315,15 +310,11 @@ export function SettingsForm({ initial }: { initial: SettingsPayload }) {
       </section>
 
       <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={save.kind === "saving"}
-          className="rounded-md bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-        >
+        <button type="submit" disabled={save.kind === "saving"} className="btn btn-primary">
           {save.kind === "saving" ? "Saving…" : "Save settings"}
         </button>
-        {save.kind === "saved" && <p className="text-sm text-emerald-600">{save.message}</p>}
-        {save.kind === "error" && <p className="text-sm text-red-600">{save.message}</p>}
+        {save.kind === "saved" && <p className="text-sm text-ok">{save.message}</p>}
+        {save.kind === "error" && <p className="text-sm text-bad">{save.message}</p>}
       </div>
     </form>
   );
