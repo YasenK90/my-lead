@@ -1,0 +1,198 @@
+{
+  "project": "ai-lead-gen-system",
+  "plan": ".omc/plans/ai-lead-gen-system.md",
+  "createdAt": "2026-09-30",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Scaffold: monorepo layout, Next.js web app, FastAPI scraper skeleton, Docker Compose, env contract",
+      "priority": 1,
+      "passes": true,
+      "acceptanceCriteria": [
+        "apps/web is a Next.js App Router + TypeScript + Tailwind project; `pnpm lint` and `pnpm tsc --noEmit` exit 0",
+        "services/scraper is a FastAPI project (uv) exposing GET /health returning {status:ok}; `ruff check` and `pytest` exit 0",
+        "docker-compose.yml defines 6 services (web, worker, scraper, postgres:17, redis:7, mailpit) each with a healthcheck; `docker compose config` validates",
+        ".env.example documents DATABASE_URL, REDIS_URL, AUTH_SECRET, AUTH_PASSWORD, SCRAPER_URL, AI_BUDGET_DAILY, provider keys, SMTP/IMAP vars",
+        "Worker process entrypoint exists (pnpm worker) that boots BullMQ consumers from the same codebase"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Core data model: full Prisma schema + migration + seed",
+      "priority": 2,
+      "passes": true,
+      "acceptanceCriteria": [
+        "prisma/schema.prisma contains Company, Lead, LeadSourceRecord, Research, AiRun, Campaign, ContactState, EmailMessage, ScrapeJob, Suppression, Setting per plan with all enums (LeadStage, EmailConfidence, SuppressionReason, ContactState, ScrapeJobStatus)",
+        "LeadSourceRecord has @@unique([adapter, externalId]); Suppression.email is unique",
+        "`pnpm prisma migrate dev` applies cleanly to a fresh Postgres; `pnpm prisma db seed` inserts admin Setting rows and one demo Company/Lead",
+        "A generated Prisma Client query in a script returns the seeded lead (smoke test script exists and exits 0)"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Single-user auth: env password login, signed HttpOnly session, route guard",
+      "priority": 3,
+      "passes": true,
+      "acceptanceCriteria": [
+        "POST /api/login validates bcrypt hash of AUTH_PASSWORD and sets HttpOnly signed session cookie (jose HS256, AUTH_SECRET, 7-day expiry); wrong password returns 401 with generic error",
+        "middleware.ts redirects unauthenticated requests for app routes to /login; authenticated users hitting /login redirect to /dashboard",
+        "POST /api/logout clears the cookie",
+        "Unit test: session token roundtrip (sign->verify->tamper rejected) passes"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Settings: AI providers + per-task model map, SMTP/IMAP creds + connectivity tests, send policy",
+      "priority": 4,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Settings UI persists to Setting table: provider API keys (openai/anthropic/google), per-task model selection (enrich/score/copy), SMTP host/port/user/pass, IMAP host/port/user/pass, sendCapDaily, warmup schedule, business hours, AI_BUDGET_DAILY, unsubscribe footer name+address",
+        "'Test SMTP' button opens connection and reports success/failure; 'Test IMAP' button lists folder count or error",
+        "Secrets stored encrypted at rest (AES-256-GCM with AUTH_SECRET-derived key) and never returned in full by GET endpoints (masked)",
+        "Integration test: settings save->load roundtrip passes with masking"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Scraper service: job API + 5 source adapters (greenhouse, lever, ashby, bing, company crawl)",
+      "priority": 5,
+      "passes": true,
+      "acceptanceCriteria": [
+        "POST /scrape-jobs accepts {adapter, params} and returns {jobId}; GET /scrape-jobs/{id} returns status queued|running|done|failed with results[] and log[]",
+        "Adapters implement one interface and exist: greenhouse.py, lever.py, ashby.py (public JSON APIs), bing_search.py (Scrapling StealthyFetcher SERP), company_crawl.py (Scrapling spider -> people + emails + page.markdown() capture)",
+        "POST /fetch-markdown returns sanitized LLM-ready markdown for a URL (Scrapling page.markdown path) used later by enrichment",
+        "In-process asyncio queue runs jobs concurrently with per-job structured log; unknown adapter returns 422",
+        "pytest covers: adapter interface conformance, greenhouse/lever/ashby parsing with fixture JSON, job lifecycle state machine; ruff clean"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Discovery orchestration: /sources UI, scrape job runner, dedup+merge ingestion",
+      "priority": 6,
+      "passes": true,
+      "acceptanceCriteria": [
+        "/sources page: choose adapter, fill params, launch job, live status polling, log viewer, result counts",
+        "scrapeOrchestrate job (BullMQ) calls scraper service, then ingests results: creates Company/Lead/LeadSourceRecord rows",
+        "Dedup: same (adapter, externalId) never creates two LeadSourceRecords; same normalized email across sources merges into one Lead and adds a second LeadSourceRecord; domain+name fallback merge works",
+        "Unit tests for email normalization + merge decision table pass",
+        "Leads created by ingestion appear on /leads list with source badges"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "AI layer: provider abstraction, cost tracking, budget cap, enrich + score tasks",
+      "priority": 7,
+      "passes": true,
+      "acceptanceCriteria": [
+        "lib/ai/providers.ts defines a Provider interface with openai/anthropic/google adapters selected from Settings; per-task model override honored",
+        "withCostTracking records AiRun row (provider, model, tokens, costUsd, latency, status) for every call; cost computed from per-1K pricing table",
+        "Daily AI budget cap enforced BEFORE job start: when cumulative cost >= AI_BUDGET_DAILY, task fails fast with visible BudgetExceededError",
+        "enrich task: fetches markdown via /fetch-markdown, produces Zod-validated structured output (company fields, contact fields, notes, citations[{claim, sourceUrl}]) with exactly 1 retry on validation failure, then persists Research + updates Company/Lead",
+        "score task: rubric + dossier -> {score int 0-100, rationale, tags}; persists to Lead.score/scoreRationale",
+        "Mocked-provider integration tests: valid output persisted, invalid output retried once then marked failed, budget cap blocks run"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Lead detail view: research citations, score, enrichment/scoring actions",
+      "priority": 8,
+      "passes": true,
+      "acceptanceCriteria": [
+        "/leads/[id] shows dossier: company fields, contact, email confidence badge, research notes with clickable citation URLs, score + rationale + tags",
+        "'Enrich' and 'Score' buttons enqueue BullMQ jobs; run history for the lead listed with model, tokens, cost, status",
+        "Citations with invalid/non-http URLs are rejected at persistence time (validation test exists)",
+        "Empty/loading/error states present for all async panels"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "Campaigns: CRUD, targeting, copy generation, review/approve queue",
+      "priority": 9,
+      "passes": true,
+      "acceptanceCriteria": [
+        "/campaigns CRUD: name, target query (triggers scrape job), rubric, tone, subject/body template, sendCapDaily, warmup settings, status draft|active|paused",
+        "copy task generates personalized subject+body per lead (Zod-validated) stored on ContactState with state drafted",
+        "Review queue UI: list drafts per campaign, inline edit, approve -> state approved (schedule), reject -> back to drafted with note",
+        "Template + lead dossier -> copy renders with lead tokens ({{first_name}}, {{company}}, etc.) replaced; missing-token validation errors before AI call",
+        "Integration test with mocked provider: draft created, edited, approved, state transitions enforced (cannot approve twice, cannot approve suppressed lead)"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "Send pipeline: SMTP, throttle/warmup, suppression, unsubscribe, idempotency",
+      "priority": 10,
+      "passes": true,
+      "acceptanceCriteria": [
+        "send job: checks suppression + state -> applies daily cap + warmup ramp + business-hours window + randomized interval jitter -> sends via nodemailer -> persists EmailMessage with generated Message-ID",
+        "With sendCapDaily=N, N+1th send in window is queued (not sent) and drains later (deterministic throttle unit tests for cap, warmup day ramps, business hours, jitter bounds)",
+        "GET /api/unsubscribe?token= (HMAC lead-scoped token, 90-day expiry) inserts Suppression(reason=unsubscribed); page confirms; unit test for token roundtrip + tamper rejection",
+        "Idempotency: sending same ContactState twice within a campaign creates exactly one EmailMessage (ledger test)",
+        "Sent email in Mailpit contains unsubscribe link + identity footer (name + physical address from settings)",
+        "Suppressed leads are skipped by send job (integration test)"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "Reply detection: IMAP poller, threading, AI classification, auto-pause",
+      "priority": 11,
+      "passes": true,
+      "acceptanceCriteria": [
+        "reply-poll job runs every 60s: connects via imapflow, fetches unseen messages, matches to sent EmailMessage by In-Reply-To/References, fallback normalized subject+sender",
+        "Matched replies persist EmailMessage(direction=inbound), set ContactState replied, pause further sending for that contact; any reply pauses (including auto_reply)",
+        "AI classifier labels interested|not_interested|auto_reply|other (Zod-validated, mocked-provider test)",
+        "Threading test: reply with In-Reply-To matched; reply without headers matched by subject+sender; unknown sender logged and ignored",
+        "Thread view on lead detail shows outbound + inbound messages in order"
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "Pipeline Kanban board",
+      "priority": 12,
+      "passes": true,
+      "acceptanceCriteria": [
+        "/pipeline shows columns discovered|enriched|scored|ready|sent|replied|qualified|won|lost with counts",
+        "Drag between columns updates Lead.stage (server action) with optimistic UI",
+        "Clicking a card opens lead drawer with key fields + quick actions; bulk select -> move stage / add to campaign",
+        "Board loads <2s for 500 leads (query uses aggregated counts, not N+1)",
+        "Empty-column and no-data states styled consistently with rest of app"
+      ]
+    },
+    {
+      "id": "US-013",
+      "title": "Analytics dashboard + job observability",
+      "priority": 13,
+      "passes": true,
+      "acceptanceCriteria": [
+        "/analytics last-30d: sends/day chart, reply rate, AI spend by task and by model, scrape job success rate",
+        "All metrics computed from DB aggregates (AiRun, EmailMessage, ScrapeJob) with a single server query per widget",
+        "Job status page (or integrated): recent BullMQ jobs with failures surfaced (no silent dead-lettering)",
+        "Playwright component/e2e check: dashboard renders with seeded data"
+      ]
+    },
+    {
+      "id": "US-014",
+      "title": "Docs: README, deliverability guide, source-adapter authoring guide",
+      "priority": 14,
+      "passes": true,
+      "acceptanceCriteria": [
+        "README.md: architecture diagram, quickstart (docker compose up), env reference, troubleshooting",
+        "docs/deliverability.md: SPF/DKIM/DMARC setup, warmup best practices, CAN-SPAM checklist mapped to system features",
+        "docs/adapters.md: how to add a source adapter (Python interface + web registration) with a worked example",
+        "docs include compliance note: no LinkedIn scraping, robots.txt respected, unsubscribe mandatory"
+      ]
+    },
+    {
+      "id": "US-015",
+      "title": "Verification hardening: full test suite, Playwright E2E happy path, final gates",
+      "priority": 15,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Unit+integration suites green: web (vitest) and scraper (pytest); `pnpm tsc --noEmit`, `pnpm lint`, `ruff check`, `pytest` all exit 0",
+        "Playwright E2E passes: login -> scrape (fixture mode) -> enrich (mocked AI) -> score -> campaign -> approve -> send to Mailpit -> reply received -> lead shows replied -> unsubscribe -> lead suppressed",
+        "docker compose up --build smoke: all 6 containers healthy, login page reachable, /health endpoints return ok",
+        "Grep gate: no TODO/FIXME/test.skip/.only/placeholder stubs in changed source files (report must be empty)",
+        "lsp_diagnostics: 0 errors across all TS/TSX source files"
+      ]
+    }
+  ]
+}
