@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LeadStage {
+  DISCOVERED
+  ENRICHED
+  SCORED
+  READY
+  SENT
+  REPLIED
+  QUALIFIED
+  WON
+  LOST
+}
+
+enum EmailConfidence {
+  NOT_FOUND
+  PATTERN_GUESS
+  FOUND_ON_SITE
+  VERIFIED
+}
+
+enum ScrapeJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum ContactStage {
+  QUEUED
+  DRAFTED
+  APPROVED
+  SCHEDULED
+  SENT
+  REPLIED
+  PAUSED
+  SUPPRESSED
+  REJECTED
+}
+
+enum EmailDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  BOUNCED
+  RECEIVED
+}
+
+enum AiRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum SuppressionReason {
+  UNSUBSCRIBED
+  BOUNCED
+  REPLIED
+  MANUAL
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  domain      String?  @unique
+  industry    String?
+  sizeBand    String?
+  location    String?
+  description String?
+  website     String?
+  socials     Json?
+  raw         Json?
+  leads       Lead[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Lead {
+  id              String             @id @default(cuid())
+  company         Company?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyId       String?
+  name            String
+  title           String?
+  email           String?            @unique
+  emailConfidence EmailConfidence    @default(NOT_FOUND)
+  stage           LeadStage          @default(DISCOVERED)
+  score           Int?
+  scoreRationale  Json?
+  notes           String?
+  sourceRecords   LeadSourceRecord[]
+  research        Research[]
+  contactStates   ContactState[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([stage])
+  @@index([name])
+}
+
+model LeadSourceRecord {
+  id         String   @id @default(cuid())
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId     String
+  adapter    String
+  externalId String
+  sourceUrl  String
+  raw        Json?
+  createdAt  DateTime @default(now())
+
+  @@unique([adapter, externalId])
+  @@index([leadId])
+}
+
+model Research {
+  id        String   @id @default(cuid())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId    String
+  run       AiRun?   @relation(fields: [runId], references: [id], onDelete: SetNull)
+  runId     String?
+  notes     String   @default("")
+  citations Json     @default("[]")
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model AiRun {
+  id         String      @id @default(cuid())
+  provider   String
+  model      String
+  task       String
+  entityType String
+  entityId   String?
+  tokensIn   Int         @default(0)
+  tokensOut  Int         @default(0)
+  costUsd    Decimal     @default(0) @db.Decimal(14, 6)
+  latencyMs  Int?
+  status     AiRunStatus @default(RUNNING)
+  error      String?
+  research   Research[]
+  createdAt  DateTime    @default(now())
+  finishedAt DateTime?
+
+  @@index([task, createdAt])
+  @@index([entityType, entityId])
+}
+
+model Campaign {
+  id             String         @id @default(cuid())
+  name           String
+  targetQuery    String?
+  rubric         String         @default("")
+  tone           String         @default("professional")
+  subjectTemplate String
+  bodyTemplate   String
+  sendCapDaily   Int            @default(20)
+  warmup         Json?
+  status         CampaignStatus @default(DRAFT)
+  contactStates  ContactState[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model ContactState {
+  id           String        @id @default(cuid())
+  campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId   String
+  lead         Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId       String
+  state        ContactStage  @default(QUEUED)
+  subject      String?
+  body         String?
+  approvedAt   DateTime?
+  scheduledAt  DateTime?
+  sentAt       DateTime?
+  rejectReason String?
+  messages     EmailMessage[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([campaignId, leadId])
+  @@index([state])
+}
+
+model EmailMessage {
+  id             String         @id @default(cuid())
+  contactState   ContactState   @relation(fields: [contactStateId], references: [id], onDelete: Cascade)
+  contactStateId String
+  direction      EmailDirection
+  messageId      String         @unique
+  inReplyTo      String?
+  referencesHeader String?      @map("references")
+  fromAddress    String?
+  toAddress      String?
+  classification String?
+  subject        String
+  body           String
+  status         EmailStatus    @default(PENDING)
+  error          String?
+  sentAt         DateTime?
+  receivedAt     DateTime?
+  createdAt      DateTime       @default(now())
+
+  @@index([contactStateId])
+}
+
+model ScrapeJob {
+  id         String          @id @default(cuid())
+  adapter    String
+  params     Json            @default("{}")
+  status     ScrapeJobStatus @default(QUEUED)
+  totalFound Int?
+  ingested   Int?
+  error      String?
+  log        Json            @default("[]")
+  createdAt  DateTime        @default(now())
+  finishedAt DateTime?
+
+  @@index([status, createdAt])
+}
+
+model Suppression {
+  id        String           @id @default(cuid())
+  email     String           @unique
+  reason    SuppressionReason
+  detail    String?
+  createdAt DateTime         @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
