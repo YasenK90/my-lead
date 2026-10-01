@@ -66,24 +66,24 @@ function StatCard({
   detail?: string;
 }) {
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4" data-testid={testid}>
-      <div className="text-sm text-zinc-500">{label}</div>
-      <div className="mt-1 text-3xl font-semibold tabular-nums">{value}</div>
-      {detail ? <div className="mt-1 text-xs text-zinc-500">{detail}</div> : null}
+    <div className="panel p-4" data-testid={testid}>
+      <div className="micro">{label}</div>
+      <div className="mt-1 text-3xl font-semibold tabular-nums text-ink">{value}</div>
+      {detail ? <div className="mt-1 text-xs text-ink-3">{detail}</div> : null}
     </div>
   );
 }
 
 function SpendTable({ testid, title, rows, noun }: { testid: string; title: string; rows: SpendRow[]; noun: string }) {
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4" data-testid={testid}>
-      <h2 className="text-sm font-medium text-zinc-700">{title}</h2>
+    <div className="panel p-4" data-testid={testid}>
+      <h2 className="card-title">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-3 text-sm text-zinc-500">No AI runs in the last 30 days.</p>
+        <p className="mt-3 text-sm text-ink-3">No AI runs in the last 30 days.</p>
       ) : (
         <table className="mt-3 w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-zinc-500">
+            <tr className="text-left text-xs text-ink-3">
               <th className="pb-2 font-medium">{noun}</th>
               <th className="pb-2 text-right font-medium">Runs</th>
               <th className="pb-2 text-right font-medium">Spend</th>
@@ -91,10 +91,10 @@ function SpendTable({ testid, title, rows, noun }: { testid: string; title: stri
           </thead>
           <tbody className="tabular-nums">
             {rows.map((r) => (
-              <tr key={r.key} className="border-t border-zinc-100">
-                <td className="py-1.5 pr-2 font-mono text-xs text-zinc-700">{r.key}</td>
-                <td className="py-1.5 text-right">{r.runs}</td>
-                <td className="py-1.5 text-right">{usd(r.costUsd)}</td>
+              <tr key={r.key} className="border-t border-border">
+                <td className="num py-1.5 pr-2 text-xs text-ink-2">{r.key}</td>
+                <td className="py-1.5 text-right text-ink-2">{r.runs}</td>
+                <td className="py-1.5 text-right text-ink-2">{usd(r.costUsd)}</td>
               </tr>
             ))}
           </tbody>
@@ -132,10 +132,10 @@ export function AnalyticsClient() {
   }, []);
 
   if (error) {
-    return <p className="mt-6 text-sm text-red-600">Failed to load analytics: {error}</p>;
+    return <p className="error-box mt-6">Failed to load analytics: {error}</p>;
   }
   if (data === null) {
-    return <p className="mt-6 text-sm text-zinc-500">Loading…</p>;
+    return <p className="mt-6 text-sm text-ink-3">Loading…</p>;
   }
 
   const { email, scrape, spendByModel, spendByTask, jobs, windowDays } = data;
@@ -144,7 +144,7 @@ export function AnalyticsClient() {
   const lastDay = email.sendsByDay[email.sendsByDay.length - 1]?.date ?? "";
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard testid="stat-sends" label={`Sends (${windowDays}d)`} value={String(email.sends)} />
         <StatCard testid="stat-replies" label={`Replies (${windowDays}d)`} value={String(email.replies)} />
@@ -157,10 +157,10 @@ export function AnalyticsClient() {
         />
       </div>
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-4">
+      <div className="panel p-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-medium text-zinc-700">Sends per day</h2>
-          <span className="text-xs text-zinc-500" data-testid="sends-summary">
+          <h2 className="card-title">Sends per day</h2>
+          <span className="num text-xs text-ink-3" data-testid="sends-summary">
             {email.sends} sends · {firstDay} → {lastDay}
           </span>
         </div>
@@ -169,7 +169,7 @@ export function AnalyticsClient() {
             <div
               key={d.date}
               title={`${d.date}: ${d.count} sends`}
-              className="min-w-0 flex-1 rounded-sm bg-sky-600"
+              className="min-w-0 flex-1 rounded-sm bg-solar"
               style={{ height: d.count > 0 ? `${Math.max(6, (d.count / maxDay) * 100)}%` : "1px" }}
             />
           ))}
@@ -181,35 +181,37 @@ export function AnalyticsClient() {
         <SpendTable testid="spend-model-table" title="AI spend by model" rows={spendByModel} noun="Model" />
       </div>
 
-      <div className="rounded-lg border border-zinc-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-zinc-700">Job status</h2>
+      <div className="panel p-4">
+        <h2 className="card-title">Job status</h2>
         <div className="mt-3 flex flex-wrap gap-2" data-testid="jobs-queues">
           {jobs.queues.map((q) => (
             <div
               key={q.queue}
               data-testid={`job-${q.queue}`}
               className={`rounded-md border px-3 py-2 text-xs ${
-                q.failed > 0 ? "border-red-200 bg-red-50" : "border-zinc-200 bg-zinc-50"
+                q.failed > 0
+                  ? "border-[rgba(255,107,107,0.4)] bg-[rgba(255,107,107,0.1)]"
+                  : "border-border bg-surface-2"
               }`}
             >
-              <div className="font-mono text-zinc-700">{q.queue}</div>
-              <div className="mt-1 flex gap-2 tabular-nums text-zinc-500">
+              <div className="num text-ink">{q.queue}</div>
+              <div className="mt-1 flex gap-2 tabular-nums text-ink-3">
                 <span>{q.waiting} waiting</span>
                 <span>{q.active} active</span>
-                <span className={q.failed > 0 ? "font-semibold text-red-600" : ""}>{q.failed} failed</span>
+                <span className={q.failed > 0 ? "font-semibold text-bad" : ""}>{q.failed} failed</span>
                 <span>{q.completed} done</span>
               </div>
             </div>
           ))}
         </div>
         {jobs.failed.length === 0 ? (
-          <p className="mt-4 text-sm text-zinc-500" data-testid="failed-jobs-empty">
+          <p className="mt-4 text-sm text-ink-3" data-testid="failed-jobs-empty">
             No failed jobs.
           </p>
         ) : (
           <table className="mt-4 w-full text-sm" data-testid="failed-jobs">
             <thead>
-              <tr className="text-left text-xs text-zinc-500">
+              <tr className="text-left text-xs text-ink-3">
                 <th className="pb-2 font-medium">Queue</th>
                 <th className="pb-2 font-medium">Job</th>
                 <th className="pb-2 font-medium">Error</th>
@@ -218,14 +220,14 @@ export function AnalyticsClient() {
             </thead>
             <tbody>
               {jobs.failed.map((job) => (
-                <tr key={`${job.queue}:${job.id}`} className="border-t border-zinc-100" data-testid="failed-job-row">
-                  <td className="py-1.5 pr-2 font-mono text-xs text-zinc-700">{job.queue}</td>
-                  <td className="py-1.5 pr-2 font-mono text-xs text-zinc-700">
+                <tr key={`${job.queue}:${job.id}`} className="border-t border-border" data-testid="failed-job-row">
+                  <td className="num py-1.5 pr-2 text-xs text-ink-2">{job.queue}</td>
+                  <td className="num py-1.5 pr-2 text-xs text-ink-2">
                     {job.name}
-                    <span className="text-zinc-400"> #{job.id}</span>
+                    <span className="text-ink-3"> #{job.id}</span>
                   </td>
-                  <td className="max-w-xs truncate py-1.5 pr-2 text-xs text-red-600">{job.reason}</td>
-                  <td className="py-1.5 text-right text-xs text-zinc-500">
+                  <td className="max-w-xs truncate py-1.5 pr-2 text-xs text-bad">{job.reason}</td>
+                  <td className="num py-1.5 text-right text-xs text-ink-3">
                     {job.at ? new Date(job.at).toLocaleString() : "—"}
                   </td>
                 </tr>
