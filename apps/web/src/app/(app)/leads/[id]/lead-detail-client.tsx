@@ -71,41 +71,41 @@ type LeadDetail = {
 };
 
 const stageStyles: Record<string, string> = {
-  DISCOVERED: "bg-zinc-100 text-zinc-600",
-  ENRICHED: "bg-sky-100 text-sky-700",
-  SCORED: "bg-indigo-100 text-indigo-700",
-  READY: "bg-emerald-100 text-emerald-700",
-  SENT: "bg-amber-100 text-amber-700",
-  REPLIED: "bg-teal-100 text-teal-700",
-  QUALIFIED: "bg-emerald-100 text-emerald-700",
-  WON: "bg-green-100 text-green-700",
-  LOST: "bg-zinc-200 text-zinc-600",
+  DISCOVERED: "chip-neutral",
+  ENRICHED: "chip-info",
+  SCORED: "chip-violet",
+  READY: "chip-ok",
+  SENT: "chip-solar",
+  REPLIED: "chip-ok",
+  QUALIFIED: "chip-ok",
+  WON: "chip-ok",
+  LOST: "chip-bad",
 };
 
 const confidenceStyles: Record<string, string> = {
-  NOT_FOUND: "bg-zinc-100 text-zinc-600",
-  PATTERN_GUESS: "bg-amber-100 text-amber-700",
-  FOUND_ON_SITE: "bg-sky-100 text-sky-700",
-  VERIFIED: "bg-green-100 text-green-700",
+  NOT_FOUND: "chip-neutral",
+  PATTERN_GUESS: "chip-warn",
+  FOUND_ON_SITE: "chip-info",
+  VERIFIED: "chip-ok",
 };
 
 const runStatusStyles: Record<string, string> = {
-  RUNNING: "bg-amber-100 text-amber-700",
-  SUCCEEDED: "bg-green-100 text-green-700",
-  FAILED: "bg-red-100 text-red-700",
+  RUNNING: "chip-warn",
+  SUCCEEDED: "chip-ok",
+  FAILED: "chip-bad",
 };
 
 const classificationStyles: Record<string, string> = {
-  interested: "bg-green-100 text-green-700",
-  not_interested: "bg-red-100 text-red-700",
-  auto_reply: "bg-sky-100 text-sky-700",
-  other: "bg-zinc-200 text-zinc-600",
+  interested: "chip-ok",
+  not_interested: "chip-bad",
+  auto_reply: "chip-info",
+  other: "chip-neutral",
 };
 
 const messageStatusStyles: Record<string, string> = {
-  FAILED: "bg-red-100 text-red-700",
-  BOUNCED: "bg-red-100 text-red-700",
-  PENDING: "bg-amber-100 text-amber-700",
+  FAILED: "chip-bad",
+  BOUNCED: "chip-bad",
+  PENDING: "chip-warn",
 };
 
 function normalizeCitations(value: unknown): Citation[] {
@@ -143,10 +143,8 @@ function formatUsd(value: string | number): string {
 
 function Panel(props: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white">
-      <h2 className="border-b border-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-800">
-        {props.title}
-      </h2>
+    <section className="panel">
+      <h2 className="card-title border-b border-border px-5 py-3">{props.title}</h2>
       <div className="px-5 py-4">{props.children}</div>
     </section>
   );
@@ -265,12 +263,12 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
 
   if (error && !detail) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 px-5 py-4">
-        <p className="text-sm text-red-700">Failed to load lead: {error}</p>
+      <div className="error-box">
+        <p>Failed to load lead: {error}</p>
         <button
           type="button"
           onClick={() => void refresh()}
-          className="mt-3 rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100"
+          className="btn btn-danger mt-3"
         >
           Retry
         </button>
@@ -279,7 +277,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
   }
 
   if (!detail) {
-    return <p className="text-sm text-zinc-500">Loading lead…</p>;
+    return <p className="text-sm text-ink-2">Loading lead…</p>;
   }
 
   const lead = detail.lead;
@@ -289,16 +287,12 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <Link href="/leads" className="text-sm text-zinc-500 hover:text-zinc-800">
+          <Link href="/leads" className="text-sm text-ink-3 hover:text-ink">
             ← Back to leads
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-semibold text-zinc-900">{lead.name}</h1>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                stageStyles[lead.stage] ?? "bg-zinc-100 text-zinc-600"
-              }`}
-            >
+            <h1 className="page-title">{lead.name}</h1>
+            <span className={`chip ${stageStyles[lead.stage] ?? "chip-neutral"}`}>
               {lead.stage}
             </span>
           </div>
@@ -308,7 +302,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
             type="button"
             onClick={() => void trigger("enrich")}
             disabled={pendingTask !== null}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+            className="btn btn-primary"
           >
             {pendingTask === "enrich" ? "Enriching…" : "Enrich"}
           </button>
@@ -316,7 +310,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
             type="button"
             onClick={() => void trigger("score")}
             disabled={pendingTask !== null}
-            className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            className="btn btn-secondary"
           >
             {pendingTask === "score" ? "Scoring…" : "Score"}
           </button>
@@ -324,33 +318,29 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
       </div>
 
       {pendingTask ? (
-        <p className="rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-700">
+        <p className="rounded-md border border-[rgba(255,169,46,0.35)] bg-[rgba(255,169,46,0.1)] px-4 py-2 text-sm text-solar">
           {pendingTask} queued — waiting for the worker to start a run…
         </p>
       ) : null}
-      {actionError ? (
-        <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</p>
-      ) : null}
+      {actionError ? <p className="error-box">{actionError}</p> : null}
       {error ? (
-        <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">
-          Refresh failed: {error}
-        </p>
+        <p className="error-box">Refresh failed: {error}</p>
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2">
         <Panel title="Contact & company">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Title</dt>
-              <dd className="text-zinc-800">{lead.title ?? "—"}</dd>
+              <dt className="micro">Title</dt>
+              <dd className="text-ink">{lead.title ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Email</dt>
-              <dd className="flex items-center gap-2 text-zinc-800">
-                <span>{lead.email ?? "—"}</span>
+              <dt className="micro">Email</dt>
+              <dd className="flex flex-wrap items-center gap-2 text-ink">
+                <span className="num break-all">{lead.email ?? "—"}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                    confidenceStyles[lead.emailConfidence] ?? "bg-zinc-100 text-zinc-600"
+                  className={`chip ${
+                    confidenceStyles[lead.emailConfidence] ?? "chip-neutral"
                   }`}
                 >
                   {lead.emailConfidence}
@@ -358,34 +348,34 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Company</dt>
-              <dd className="text-zinc-800">{lead.company?.name ?? "—"}</dd>
+              <dt className="micro">Company</dt>
+              <dd className="text-ink">{lead.company?.name ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Domain</dt>
-              <dd className="text-zinc-800">{lead.company?.domain ?? "—"}</dd>
+              <dt className="micro">Domain</dt>
+              <dd className="num text-ink">{lead.company?.domain ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Industry</dt>
-              <dd className="text-zinc-800">{lead.company?.industry ?? "—"}</dd>
+              <dt className="micro">Industry</dt>
+              <dd className="text-ink">{lead.company?.industry ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Size</dt>
-              <dd className="text-zinc-800">{lead.company?.sizeBand ?? "—"}</dd>
+              <dt className="micro">Size</dt>
+              <dd className="text-ink">{lead.company?.sizeBand ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Location</dt>
-              <dd className="text-zinc-800">{lead.company?.location ?? "—"}</dd>
+              <dt className="micro">Location</dt>
+              <dd className="text-ink">{lead.company?.location ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-zinc-400">Website</dt>
-              <dd className="text-zinc-800">
+              <dt className="micro">Website</dt>
+              <dd className="text-ink">
                 {lead.company?.website ? (
                   <a
                     href={lead.company.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sky-600 hover:underline"
+                    className="link"
                   >
                     {lead.company.website}
                   </a>
@@ -395,11 +385,11 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-xs uppercase text-zinc-400">Description</dt>
-              <dd className="text-zinc-800">{lead.company?.description ?? "—"}</dd>
+              <dt className="micro">Description</dt>
+              <dd className="text-ink">{lead.company?.description ?? "—"}</dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-xs uppercase text-zinc-400">Sources</dt>
+              <dt className="micro">Sources</dt>
               <dd className="flex flex-wrap gap-2 pt-1">
                 {lead.sourceRecords.map((s) => (
                   <a
@@ -407,7 +397,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
                     href={s.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 hover:bg-zinc-200"
+                    className="chip chip-neutral"
                   >
                     {s.adapter} ↗
                   </a>
@@ -419,23 +409,24 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
 
         <Panel title="Score">
           {lead.score === null ? (
-            <p className="text-sm text-zinc-500">Not scored yet — run Score.</p>
+            <p className="text-sm text-ink-2">Not scored yet — run Score.</p>
           ) : (
             <div className="space-y-3">
               <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-semibold text-zinc-900">{lead.score}</span>
-                <span className="text-sm text-zinc-400">/ 100</span>
+                <span className="num text-4xl font-semibold text-solar">
+                  {lead.score}
+                </span>
+                <span className="num text-sm text-ink-3">/ 100</span>
               </div>
               {rationale?.rationale ? (
-                <p className="text-sm leading-relaxed text-zinc-700">{rationale.rationale}</p>
+                <p className="text-sm leading-relaxed text-ink-2">
+                  {rationale.rationale}
+                </p>
               ) : null}
               {rationale && rationale.tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {rationale.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700"
-                    >
+                    <span key={tag} className="chip chip-violet">
                       {tag}
                     </span>
                   ))}
@@ -444,10 +435,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
               {rationale && rationale.disqualifiers.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {rationale.disqualifiers.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-red-50 px-2 py-0.5 text-xs text-red-700"
-                    >
+                    <span key={tag} className="chip chip-bad">
                       {tag}
                     </span>
                   ))}
@@ -460,7 +448,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
 
       <Panel title="Messages">
         {detail.messages.length === 0 ? (
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-ink-2">
             No messages yet — approve a campaign draft and send to start a thread.
           </p>
         ) : (
@@ -468,53 +456,47 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
             {detail.messages.map((m) => (
               <details
                 key={m.id}
-                className="rounded-lg border border-zinc-200 bg-white"
+                className="rounded-lg border border-border bg-surface-2"
                 data-testid={`message-${m.direction.toLowerCase()}`}
               >
                 <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2">
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                      m.direction === "OUTBOUND"
-                        ? "bg-amber-100 text-amber-700"
-                        : "bg-teal-100 text-teal-700"
+                    className={`chip ${
+                      m.direction === "OUTBOUND" ? "chip-solar" : "chip-info"
                     }`}
                   >
                     {m.direction === "OUTBOUND" ? "OUT" : "IN"}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-zinc-800">
+                  <span className="min-w-0 flex-1 truncate text-sm text-ink">
                     {m.subject || "(no subject)"}
                   </span>
                   {m.classification ? (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        classificationStyles[m.classification] ?? "bg-zinc-100 text-zinc-600"
+                      className={`chip ${
+                        classificationStyles[m.classification] ?? "chip-neutral"
                       }`}
                     >
                       {m.classification.replace("_", " ")}
                     </span>
                   ) : null}
                   {messageStatusStyles[m.status] ? (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        messageStatusStyles[m.status]
-                      }`}
-                    >
+                    <span className={`chip ${messageStatusStyles[m.status]}`}>
                       {m.status.toLowerCase()}
                     </span>
                   ) : null}
-                  <span className="text-xs text-zinc-400">
+                  <span className="num text-xs text-ink-3">
                     {new Date(m.at).toLocaleString()}
                   </span>
                 </summary>
-                <div className="space-y-1.5 border-t border-zinc-100 px-3 py-3">
-                  <p className="text-xs text-zinc-500">
+                <div className="space-y-1.5 border-t border-border px-3 py-3">
+                  <p className="num text-xs text-ink-3">
                     {m.fromAddress ?? "?"} → {m.toAddress ?? "?"} · {m.campaignName}
                   </p>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2">
                     {m.body}
                   </p>
                   {m.error ? (
-                    <p className="text-xs text-red-600">{m.error}</p>
+                    <p className="text-xs text-bad">{m.error}</p>
                   ) : null}
                 </div>
               </details>
@@ -525,29 +507,31 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
 
       <Panel title="Research">
         {lead.research.length === 0 ? (
-          <p className="text-sm text-zinc-500">No research yet — run Enrich.</p>
+          <p className="text-sm text-ink-2">No research yet — run Enrich.</p>
         ) : (
           <div className="space-y-5">
             {lead.research.map((entry) => {
               const citations = normalizeCitations(entry.citations);
               return (
                 <div key={entry.id} className="space-y-2">
-                  <p className="text-xs text-zinc-400">
+                  <p className="num text-xs text-ink-3">
                     {new Date(entry.createdAt).toLocaleString()}
                   </p>
-                  <p className="text-sm leading-relaxed text-zinc-700">{entry.notes}</p>
+                  <p className="text-sm leading-relaxed text-ink-2">
+                    {entry.notes}
+                  </p>
                   {citations.length === 0 ? (
-                    <p className="text-xs text-zinc-400">No citations.</p>
+                    <p className="text-xs text-ink-3">No citations.</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {citations.map((citation, index) => (
                         <li key={`${entry.id}-${index}`} className="text-sm">
-                          <span className="text-zinc-600">{citation.claim}</span>{" "}
+                          <span className="text-ink-2">{citation.claim}</span>{" "}
                           <a
                             href={citation.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sky-600 hover:underline"
+                            className="link"
                           >
                             {citation.sourceUrl}
                           </a>
@@ -564,50 +548,48 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
 
       <Panel title="AI run history">
         {detail.aiRuns.length === 0 ? (
-          <p className="text-sm text-zinc-500">No AI runs yet.</p>
+          <p className="text-sm text-ink-2">No AI runs yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-zinc-100 text-xs uppercase text-zinc-400">
+          <div className="-mx-5 -my-4 overflow-x-auto px-5 py-4">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="px-2 py-2">Time</th>
-                  <th className="px-2 py-2">Task</th>
-                  <th className="px-2 py-2">Provider / model</th>
-                  <th className="px-2 py-2 text-right">Tokens in/out</th>
-                  <th className="px-2 py-2 text-right">Cost</th>
-                  <th className="px-2 py-2 text-right">Latency</th>
-                  <th className="px-2 py-2">Status</th>
+                  <th>Time</th>
+                  <th>Task</th>
+                  <th>Provider / model</th>
+                  <th className="text-right">Tokens in/out</th>
+                  <th className="text-right">Cost</th>
+                  <th className="text-right">Latency</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-50">
+              <tbody>
                 {detail.aiRuns.map((run) => (
                   <tr key={run.id} className="align-top">
-                    <td className="whitespace-nowrap px-2 py-2 text-xs text-zinc-500">
+                    <td className="num whitespace-nowrap text-xs text-ink-3">
                       {new Date(run.createdAt).toLocaleTimeString()}
                     </td>
-                    <td className="px-2 py-2 text-zinc-700">{run.task}</td>
-                    <td className="px-2 py-2 text-zinc-700">
+                    <td className="num text-ink-2">{run.task}</td>
+                    <td className="num text-ink-2">
                       {run.provider} · {run.model}
                     </td>
-                    <td className="px-2 py-2 text-right text-zinc-600">
+                    <td className="num text-right text-ink-2">
                       {run.tokensIn} / {run.tokensOut}
                     </td>
-                    <td className="px-2 py-2 text-right text-zinc-600">
+                    <td className="num text-right text-ink-2">
                       {formatUsd(run.costUsd)}
                     </td>
-                    <td className="px-2 py-2 text-right text-zinc-600">
+                    <td className="num text-right text-ink-2">
                       {run.latencyMs === null ? "—" : `${run.latencyMs} ms`}
                     </td>
-                    <td className="px-2 py-2">
+                    <td>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          runStatusStyles[run.status] ?? "bg-zinc-100 text-zinc-600"
-                        }`}
+                        className={`chip ${runStatusStyles[run.status] ?? "chip-neutral"}`}
                       >
                         {run.status}
                       </span>
                       {run.error ? (
-                        <p className="mt-1 max-w-64 break-words text-xs text-red-600">
+                        <p className="mt-1 max-w-64 break-words text-xs text-bad">
                           {run.error}
                         </p>
                       ) : null}
