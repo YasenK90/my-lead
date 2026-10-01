@@ -10,6 +10,11 @@ COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile
 
 FROM base AS build
+# next build evaluates route modules whose imports (db.ts) read env eagerly;
+# runtime config comes from compose — these placeholders only satisfy the build.
+ENV DATABASE_URL=postgres://placeholder:placeholder@localhost:5432/placeholder \
+  AUTH_SECRET=build-placeholder-secret \
+  AUTH_PASSWORD=build-placeholder
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY apps/web ./apps/web
