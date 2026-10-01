@@ -1,0 +1,17 @@
+{
+  "name": "sol-monitor",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "tsc": "pnpm --filter web exec tsc --noEmit",
+    "worker": "pnpm --filter web exec tsx src/workers/index.ts",
+    "test": "pnpm --filter web test",
+    "db:migrate": "pnpm --filter web exec prisma migrate dev",
+    "db:seed": "pnpm --filter web exec prisma db seed",
+    "db:smoke": "pnpm --filter web exec tsx prisma/smoke.ts",
+    "gate": "pnpm lint && pnpm tsc && pnpm test"
+  }
+}

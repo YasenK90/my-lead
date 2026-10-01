@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+
+allowBuilds:
+  sharp: false
+  unrs-resolver: true
+  msgpackr-extract: true
+  "@prisma/engines": true
+  prisma: true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - next@16.3.7
