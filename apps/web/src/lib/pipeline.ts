@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import type { LeadStage } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { STAGES, type PipelineStage } from "@/lib/pipeline-stages";
 
@@ -58,33 +57,30 @@ export type PipelineBoard = {
 };
 
 /**
- * Board payload: exactly two queries (groupBy for counts + one findMany for cards)
- * so a 500-lead board stays well under the 2s budget with no per-card lookups.
+ * Board payload: a single findMany; counts derive from those exact rows so the
+ * column headers can never disagree with the cards under concurrent writes.
  */
 export async function getPipelineBoard(): Promise<PipelineBoard> {
-  const [grouped, leads] = await Promise.all([
-    db.lead.groupBy({ by: ["stage"], _count: { _all: true } }),
-    db.lead.findMany({
-      select: {
-        id: true,
-        name: true,
-        title: true,
-        email: true,
-        score: true,
-        stage: true,
-        updatedAt: true,
-        company: { select: { name: true } },
-      },
-      orderBy: [{ score: { sort: "desc", nulls: "last" } }, { name: "asc" }],
-    }),
-  ]);
+  const leads = await db.lead.findMany({
+    select: {
+      id: true,
+      name: true,
+      title: true,
+      email: true,
+      score: true,
+      stage: true,
+      updatedAt: true,
+      company: { select: { name: true } },
+    },
+    orderBy: [{ score: { sort: "desc", nulls: "last" } }, { name: "asc" }],
+  });
 
   const counts = Object.fromEntries(STAGES.map((stage) => [stage, 0])) as Record<
     PipelineStage,
     number
   >;
-  for (const row of grouped) {
-    counts[row.stage as LeadStage] = row._count._all;
+  for (const lead of leads) {
+    counts[lead.stage] += 1;
   }
   return { counts, leads };
 }
