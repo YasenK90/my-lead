@@ -41,6 +41,9 @@ services:
     image: greenmail/standalone
     environment:
       GREENMAIL_USERS: e2e:e2e:e2e@test.local
+      # Java reads a bare -Dgreenmail.auth.disabled (the image default) as false, so auth stays on
+      # without an explicit =true; the startup timeout guards the 2s smtps bind limit under load.
+      GREENMAIL_ADDITIONAL_OPTS: "-Dgreenmail.auth.disabled=true -Dgreenmail.startup.timeout=10000"
     ports:
       - "13025:3025" # SMTP (host convenience)
       - "13143:3143" # IMAP (host convenience)
