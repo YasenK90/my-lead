@@ -8,9 +8,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     redirect("/login");
   }
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen bg-bg text-ink">
       <Nav />
-      {children}
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   );
 }
