@@ -13,10 +13,10 @@ type CampaignRow = {
 };
 
 const statusStyles: Record<string, string> = {
-  DRAFT: "bg-zinc-100 text-zinc-600",
-  ACTIVE: "bg-emerald-100 text-emerald-700",
-  PAUSED: "bg-amber-100 text-amber-700",
-  COMPLETED: "bg-sky-100 text-sky-700",
+  DRAFT: "chip-neutral",
+  ACTIVE: "chip-ok",
+  PAUSED: "chip-warn",
+  COMPLETED: "chip-info",
 };
 
 export function CampaignsClient() {
@@ -63,62 +63,56 @@ export function CampaignsClient() {
   }
 
   if (error) {
-    return <p className="text-sm text-red-600">Failed to load campaigns: {error}</p>;
+    return <p className="error-box">Failed to load campaigns: {error}</p>;
   }
   if (campaigns === null) {
-    return <p className="text-sm text-zinc-500">Loading…</p>;
+    return <p className="text-sm text-ink-3">Loading…</p>;
   }
   if (campaigns.length === 0) {
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-ink-3">
         No campaigns yet — create one to define targeting, copy templates, and review drafts.
       </p>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500">
+    <div className="table-shell">
+      <table className="data-table">
+        <thead>
           <tr>
-            <th className="px-4 py-3">Name</th>
-            <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3">Target</th>
-            <th className="px-4 py-3">Drafts</th>
-            <th className="px-4 py-3">Approved</th>
-            <th className="px-4 py-3">Sent</th>
-            <th className="px-4 py-3">Cap/day</th>
-            <th className="px-4 py-3" />
+            <th>Name</th>
+            <th>Status</th>
+            <th>Target</th>
+            <th className="text-right">Drafts</th>
+            <th className="text-right">Approved</th>
+            <th className="text-right">Sent</th>
+            <th className="text-right">Cap/day</th>
+            <th aria-label="Actions" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody>
           {campaigns.map((c) => (
-            <tr key={c.id} className="hover:bg-zinc-50">
-              <td className="px-4 py-3 font-medium text-zinc-900">
-                <Link href={`/campaigns/${c.id}`} className="hover:text-sky-700 hover:underline">
+            <tr key={c.id}>
+              <td className="font-medium">
+                <Link href={`/campaigns/${c.id}`} className="link">
                   {c.name}
                 </Link>
               </td>
-              <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    statusStyles[c.status] ?? "bg-zinc-100 text-zinc-600"
-                  }`}
-                >
-                  {c.status}
-                </span>
+              <td>
+                <span className={`chip ${statusStyles[c.status] ?? "chip-neutral"}`}>{c.status}</span>
               </td>
-              <td className="max-w-48 truncate px-4 py-3 text-zinc-600">{c.targetQuery ?? "—"}</td>
-              <td className="px-4 py-3 text-zinc-600">{c.counts.DRAFTED ?? 0}</td>
-              <td className="px-4 py-3 text-zinc-600">{c.counts.APPROVED ?? 0}</td>
-              <td className="px-4 py-3 text-zinc-600">{c.counts.SENT ?? 0}</td>
-              <td className="px-4 py-3 text-zinc-600">{c.sendCapDaily}</td>
-              <td className="px-4 py-3 text-right">
+              <td className="max-w-48 truncate">{c.targetQuery ?? "—"}</td>
+              <td className="num text-right">{c.counts.DRAFTED ?? 0}</td>
+              <td className="num text-right">{c.counts.APPROVED ?? 0}</td>
+              <td className="num text-right">{c.counts.SENT ?? 0}</td>
+              <td className="num text-right">{c.sendCapDaily}</td>
+              <td className="text-right">
                 <button
                   type="button"
                   disabled={busyId === c.id}
                   onClick={() => void removeCampaign(c.id)}
-                  className="text-xs text-red-600 hover:underline disabled:opacity-50"
+                  className="btn btn-danger"
                 >
                   Delete
                 </button>
