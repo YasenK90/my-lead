@@ -49,24 +49,22 @@ type Detail = {
 };
 
 const stateStyles: Record<string, string> = {
-  QUEUED: "bg-zinc-100 text-zinc-600",
-  DRAFTED: "bg-sky-100 text-sky-700",
-  APPROVED: "bg-emerald-100 text-emerald-700",
-  SENT: "bg-amber-100 text-amber-700",
-  SUPPRESSED: "bg-red-100 text-red-700",
+  QUEUED: "chip-neutral",
+  DRAFTED: "chip-info",
+  APPROVED: "chip-ok",
+  SENT: "chip-solar",
+  SUPPRESSED: "chip-bad",
 };
 
 const statusStyles: Record<string, string> = {
-  DRAFT: "bg-zinc-100 text-zinc-600",
-  ACTIVE: "bg-emerald-100 text-emerald-700",
-  PAUSED: "bg-amber-100 text-amber-700",
-  COMPLETED: "bg-sky-100 text-sky-700",
+  DRAFT: "chip-neutral",
+  ACTIVE: "chip-ok",
+  PAUSED: "chip-warn",
+  COMPLETED: "chip-info",
 };
 
-const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 focus:border-sky-500 focus:outline-none";
-const smallBtn =
-  "rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50";
+const inputClass = "field w-full";
+const smallBtn = "btn btn-secondary px-2.5 py-1 text-xs";
 
 export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -205,20 +203,16 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
 
   if (error && !detail) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 px-5 py-4">
-        <p className="text-sm text-red-700">Failed to load campaign: {error}</p>
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          className="mt-3 rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100"
-        >
+      <div className="error-box">
+        <p>Failed to load campaign: {error}</p>
+        <button type="button" onClick={() => void refresh()} className="btn btn-danger mt-3">
           Retry
         </button>
       </div>
     );
   }
   if (!detail) {
-    return <p className="text-sm text-zinc-500">Loading campaign…</p>;
+    return <p className="text-sm text-ink-3">Loading campaign…</p>;
   }
 
   const campaign = detail.campaign;
@@ -246,16 +240,12 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-800">
+          <Link href="/campaigns" className="text-sm text-ink-3 hover:text-ink">
             ← Back to campaigns
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-semibold text-zinc-900">{campaign.name}</h1>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                statusStyles[campaign.status] ?? "bg-zinc-100 text-zinc-600"
-              }`}
-            >
+            <h1 className="page-title">{campaign.name}</h1>
+            <span className={`chip ${statusStyles[campaign.status] ?? "chip-neutral"}`}>
               {campaign.status}
             </span>
           </div>
@@ -267,7 +257,7 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
               type="button"
               disabled={busy !== null}
               onClick={() => void setStatus(a.status)}
-              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              className="btn btn-secondary"
             >
               {a.label}
             </button>
@@ -275,13 +265,11 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
         </div>
       </div>
 
-      {actionError ? (
-        <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</p>
-      ) : null}
+      {actionError ? <p className="error-box">{actionError}</p> : null}
 
-      <section className="rounded-lg border border-zinc-200 bg-white">
-        <div className="border-b border-zinc-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-zinc-900">Settings</h2>
+      <section className="panel">
+        <div className="border-b border-border px-5 py-3">
+          <h2 className="card-title">Settings</h2>
         </div>
         <div className="p-5">
           <CampaignForm
@@ -293,14 +281,14 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-zinc-200 bg-white">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-zinc-900">Add leads</h2>
+      <section className="panel">
+        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <h2 className="card-title">Add leads</h2>
           <button
             type="button"
             disabled={selected.size === 0 || busy !== null}
             onClick={() => void createDrafts()}
-            className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+            className="btn btn-primary px-2.5 py-1 text-xs"
           >
             {busy === "drafts"
               ? "Queueing drafts…"
@@ -309,13 +297,13 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
         </div>
         <div className="p-5">
           {detail.availableLeads.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-ink-3">
               No scored leads available — score leads on the Leads page first.
             </p>
           ) : (
             <ul className="max-h-72 space-y-1 overflow-y-auto">
               {detail.availableLeads.map((lead) => (
-                <li key={lead.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-zinc-50">
+                <li key={lead.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-surface-2">
                   <input
                     type="checkbox"
                     checked={selected.has(lead.id)}
@@ -327,12 +315,12 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
                         return next;
                       });
                     }}
-                    className="h-4 w-4 rounded border-zinc-300"
+                    className="h-4 w-4 accent-solar"
                   />
-                  <Link href={`/leads/${lead.id}`} className="text-sm font-medium text-zinc-900 hover:text-sky-700">
+                  <Link href={`/leads/${lead.id}`} className="link text-sm font-medium">
                     {lead.name}
                   </Link>
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-ink-3">
                     {lead.company?.name ?? "—"} · {lead.email ?? "no email"}
                     {lead.score !== null ? ` · score ${lead.score}` : ""}
                   </span>
@@ -343,16 +331,16 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-zinc-200 bg-white">
-        <div className="border-b border-zinc-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-zinc-900">Review queue</h2>
+      <section className="panel">
+        <div className="border-b border-border px-5 py-3">
+          <h2 className="card-title">Review queue</h2>
         </div>
         {detail.contactStates.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-zinc-500">
+          <p className="px-5 py-4 text-sm text-ink-3">
             No drafts yet — add leads above to generate personalized copy.
           </p>
         ) : (
-          <div className="divide-y divide-zinc-100">
+          <div className="divide-y divide-border">
             {detail.contactStates.map((cs) => {
               const expanded = expandedId === cs.id;
               const isDrafted = cs.state === "DRAFTED";
@@ -363,34 +351,25 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
                     <button
                       type="button"
                       onClick={() => expandRow(cs)}
-                      className="min-w-40 text-left text-sm font-medium text-zinc-900 hover:text-sky-700"
+                      className="min-w-40 text-left text-sm font-medium text-ink hover:text-solar"
                     >
                       {cs.lead.name}
                     </button>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        stateStyles[cs.state] ?? "bg-zinc-100 text-zinc-600"
-                      }`}
-                    >
-                      {cs.state}
-                    </span>
-                    <span className="text-xs text-zinc-500">{cs.lead.email ?? "no email"}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm text-zinc-600">
+                    <span className={`chip ${stateStyles[cs.state] ?? "chip-neutral"}`}>{cs.state}</span>
+                    <span className="text-xs text-ink-3">{cs.lead.email ?? "no email"}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink-2">
                       {cs.subject ?? "—"}
                     </span>
                     {cs.rejectReason ? (
-                      <span
-                        className="max-w-56 truncate text-xs text-amber-700"
-                        title={cs.rejectReason}
-                      >
+                      <span className="max-w-56 truncate text-xs text-warn" title={cs.rejectReason}>
                         note: {cs.rejectReason}
                       </span>
                     ) : null}
                     {cs.state === "QUEUED" ? (
-                      <span className="text-xs text-zinc-400">drafting…</span>
+                      <span className="text-xs text-ink-3">drafting…</span>
                     ) : null}
                     {cs.state === "APPROVED" && cs.approvedAt ? (
-                      <span className="text-xs text-emerald-700">
+                      <span className="text-xs text-ok">
                         approved {new Date(cs.approvedAt).toLocaleString()}
                       </span>
                     ) : null}
@@ -413,9 +392,9 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
                     </span>
                   </div>
                   {expanded ? (
-                    <div className="space-y-3 border-t border-zinc-100 bg-zinc-50 px-5 py-4">
+                    <div className="space-y-3 border-t border-border bg-surface-2 px-5 py-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-medium uppercase text-zinc-500" htmlFor={`sub-${cs.id}`}>
+                        <label className="block micro" htmlFor={`sub-${cs.id}`}>
                           Subject
                         </label>
                         <input
@@ -427,7 +406,7 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium uppercase text-zinc-500" htmlFor={`body-${cs.id}`}>
+                        <label className="block micro" htmlFor={`body-${cs.id}`}>
                           Body
                         </label>
                         <textarea
@@ -440,7 +419,7 @@ export function CampaignDetailClient({ campaignId }: { campaignId: string }) {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium uppercase text-zinc-500" htmlFor={`note-${cs.id}`}>
+                        <label className="block micro" htmlFor={`note-${cs.id}`}>
                           Rejection note
                         </label>
                         <input
