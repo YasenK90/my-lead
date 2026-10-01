@@ -85,6 +85,7 @@ Only these variables are read by the app (`.env` is loaded by Next.js; compose p
 | `REDIS_URL` | web, worker | BullMQ queues (default `redis://localhost:6379`) |
 | `SCRAPER_URL` | web, worker | Scraper service base URL (default `http://localhost:8100`; compose sets `http://scraper:8000`) |
 | `UNSUBSCRIBE_SECRET` | web | Optional dedicated secret for unsubscribe tokens (falls back to `AUTH_SECRET`) |
+| `ANTHROPIC_BASE_URL` | web, worker | Optional Anthropic API base-URL override (the E2E mock server; leave unset for the real API) |
 
 AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer identity are **application settings** configured in the Settings UI — they live encrypted in the `Setting` table.
 
@@ -98,6 +99,7 @@ AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer ide
 | `pnpm worker` | run the BullMQ worker in the foreground |
 | `uv run --project services/scraper pytest services/scraper/tests` | scraper test suite |
 | `uv run --project services/scraper ruff check services/scraper` | scraper linter |
+| `cd e2e && pnpm prep && pnpm test` | full 27-check E2E suite against the compose stack (see [e2e/README.md](e2e/README.md)) |
 
 ## Troubleshooting
 
@@ -107,13 +109,14 @@ AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer ide
 - **Reply detection never fires** — IMAP is not configured (Settings) or the worker's 60s poll loop can't reach the mailbox. The bundled Mailpit has no usable IMAP for this; use a real mailbox.
 - **Compose fails with `set AUTH_SECRET in .env`** — `.env` is missing or lacks `AUTH_SECRET`/`AUTH_PASSWORD`; compose enforces both.
 - **SMTP test fails from the web container** — inside compose use host `mailpit` port `1025`, not `localhost` (localhost is the container itself).
-- **Port already in use** — the stack needs 3000 (web), 5432 (postgres), 6379 (redis), 8000 (scraper), 8025/1025 (mailpit).
+- **Port already in use** — the stack needs 3000 (web), 5432 (postgres), 6379 (redis), 8000 (scraper), 8025/1025 (mailpit), 13025/13143/18080 (greenmail).
 - **Changed `schema.prisma`?** — dev: `pnpm db:migrate` (and restart the dev server/worker so the regenerated client is picked up); compose re-runs `migrate deploy` on web boot.
 
 ## Documentation
 
 - [docs/deliverability.md](docs/deliverability.md) — SPF/DKIM/DMARC setup, warmup strategy, CAN-SPAM checklist mapped to system features
 - [docs/adapters.md](docs/adapters.md) — how to add a source adapter (Python service + web registration) with a worked example
+- [e2e/README.md](e2e/README.md) — running the end-to-end suite (mock AI, fixture site, Mailpit, GreenMail)
 
 ## Compliance
 
