@@ -16,13 +16,28 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <main className="page">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-sub">Operator overview across the pipeline.</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg border border-zinc-200 bg-white p-4">
-            <div className="text-sm text-zinc-500">{s.label}</div>
-            <div className="mt-1 text-3xl font-semibold tabular-nums">{s.value}</div>
+          <div key={s.label} className="panel relative overflow-hidden p-4">
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-px"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, rgba(255,169,46,0.55), transparent)",
+              }}
+            />
+            <div className="micro">{s.label}</div>
+            <div className="num mt-2 text-3xl font-semibold text-ink">
+              {s.value}
+            </div>
           </div>
         ))}
       </div>
