@@ -36,6 +36,16 @@ services:
       timeout: 5s
       retries: 10
 
+  # Inbound IMAP target for reply polling; services reach it as `greenmail:3143`.
+  greenmail:
+    image: greenmail/standalone
+    environment:
+      GREENMAIL_USERS: e2e:e2e:e2e@test.local
+    ports:
+      - "13025:3025" # SMTP (host convenience)
+      - "13143:3143" # IMAP (host convenience)
+      - "18080:8080" # web UI
+
   web:
     build:
       context: .
