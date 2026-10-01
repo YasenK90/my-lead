@@ -220,24 +220,27 @@ export function PipelineClient() {
   }
 
   if (error && data === null) {
-    return <p className="text-sm text-red-600">Failed to load pipeline: {error}</p>;
+    return <p className="error-box">Failed to load pipeline: {error}</p>;
   }
   if (data === null) {
-    return <p className="text-sm text-zinc-500">Loading…</p>;
+    return <p className="text-sm text-ink-3">Loading…</p>;
   }
   if (data.leads.length === 0) {
-    return <p className="text-sm text-zinc-500">No leads yet — run a scrape job from Sources.</p>;
+    return <p className="text-sm text-ink-3">No leads yet — run a scrape job from Sources.</p>;
   }
 
   return (
     <div className="space-y-4">
       {actionError ? (
-        <p data-testid="action-error" className="text-sm text-red-600">
+        <p data-testid="action-error" className="error-box">
           {actionError}
         </p>
       ) : null}
       {flash ? (
-        <p data-testid="flash" className="text-sm text-emerald-700">
+        <p
+          data-testid="flash"
+          className="rounded-md border border-[rgba(61,220,151,0.35)] bg-[rgba(61,220,151,0.1)] px-4 py-2 text-sm text-ok"
+        >
           {flash}
         </p>
       ) : null}
@@ -245,14 +248,14 @@ export function PipelineClient() {
       {selected.size > 0 ? (
         <div
           data-testid="bulk-bar"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-[rgba(255,169,46,0.35)] bg-[rgba(255,169,46,0.08)] px-4 py-3"
         >
-          <span className="text-sm font-medium text-zinc-700">{selected.size} selected</span>
+          <span className="text-sm font-medium text-ink">{selected.size} selected</span>
           <select
             data-testid="bulk-move-select"
             value={bulkStage}
             onChange={(e) => setBulkStage(e.target.value)}
-            className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-700"
+            className="field"
           >
             <option value="">Move to stage…</option>
             {STAGES.map((s) => (
@@ -265,7 +268,7 @@ export function PipelineClient() {
             data-testid="bulk-move-apply"
             disabled={!bulkStage}
             onClick={() => void bulkMove()}
-            className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-primary"
           >
             Move
           </button>
@@ -273,7 +276,7 @@ export function PipelineClient() {
             data-testid="bulk-campaign-select"
             value={bulkCampaign}
             onChange={(e) => setBulkCampaign(e.target.value)}
-            className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-700"
+            className="field"
           >
             <option value="">Add to campaign…</option>
             {campaigns.map((c) => (
@@ -286,21 +289,20 @@ export function PipelineClient() {
             data-testid="bulk-add-apply"
             disabled={!bulkCampaign || bulkBusy}
             onClick={() => void bulkAddToCampaign()}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-secondary"
           >
             {bulkBusy ? "Adding…" : "Add"}
           </button>
-          <button
-            data-testid="bulk-clear"
-            onClick={() => setSelected(new Set())}
-            className="text-sm text-zinc-500 hover:text-zinc-800"
-          >
+          <button data-testid="bulk-clear" onClick={() => setSelected(new Set())} className="btn btn-ghost">
             Clear
           </button>
         </div>
       ) : null}
 
-      <div data-testid="pipeline-board" className="flex gap-3 overflow-x-auto rounded-lg border border-zinc-200 bg-white p-4">
+      <div
+        data-testid="pipeline-board"
+        className="flex gap-3 overflow-x-auto rounded-lg border border-border bg-surface-1 p-4"
+      >
         {STAGES.map((stage) => {
           const leads = grouped.get(stage) ?? [];
           return (
@@ -320,25 +322,23 @@ export function PipelineClient() {
                 const id = e.dataTransfer.getData("text/plain");
                 if (id) void applyMove([id], stage);
               }}
-              className={`flex w-60 shrink-0 flex-col rounded-lg border bg-zinc-50 ${
-                dragOver === stage ? "border-sky-400 ring-2 ring-sky-200" : "border-zinc-200"
+              className={`flex w-60 shrink-0 flex-col rounded-lg border bg-surface-2 ${
+                dragOver === stage
+                  ? "border-solar ring-2 ring-[rgba(255,169,46,0.35)]"
+                  : "border-border"
               }`}
             >
-              <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2">
-                <span className="text-xs font-semibold uppercase text-zinc-600">{stage}</span>
-                <span
-                  data-testid={`count-${stage}`}
-                  className="rounded-full bg-white px-2 py-0.5 text-xs tabular-nums text-zinc-600 ring-1 ring-zinc-200"
-                >
+              <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">
+                  {stage}
+                </span>
+                <span data-testid={`count-${stage}`} className="chip chip-neutral">
                   {data.counts[stage]}
                 </span>
               </div>
               <div className="flex min-h-32 flex-1 flex-col gap-2 p-2">
                 {leads.length === 0 ? (
-                  <p
-                    data-testid={`empty-${stage}`}
-                    className="px-1 py-2 text-center text-xs text-zinc-400"
-                  >
+                  <p data-testid={`empty-${stage}`} className="px-1 py-2 text-center text-xs text-ink-3">
                     No leads
                   </p>
                 ) : (
@@ -363,7 +363,7 @@ export function PipelineClient() {
                         if (dragGuardRef.current) return;
                         void openDrawer(lead.id);
                       }}
-                      className="cursor-grab rounded-md border border-zinc-200 bg-white p-2.5 shadow-sm transition hover:border-sky-300 hover:shadow active:cursor-grabbing"
+                      className="cursor-grab rounded-md border border-border bg-surface-3 p-2.5 transition hover:border-[rgba(255,169,46,0.5)] hover:shadow active:cursor-grabbing"
                     >
                       <div className="flex items-start gap-2">
                         <input
@@ -372,19 +372,17 @@ export function PipelineClient() {
                           checked={selected.has(lead.id)}
                           onChange={() => toggleSelect(lead.id)}
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-zinc-300"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-solar"
                           aria-label={`Select ${lead.name}`}
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium text-zinc-900">{lead.name}</div>
-                          <div className="truncate text-xs text-zinc-500">
+                          <div className="truncate text-sm font-medium text-ink">{lead.name}</div>
+                          <div className="truncate text-xs text-ink-3">
                             {[lead.title, lead.company?.name].filter(Boolean).join(" · ") || "—"}
                           </div>
                         </div>
                         {lead.score !== null ? (
-                          <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-medium tabular-nums text-indigo-700">
-                            {lead.score}
-                          </span>
+                          <span className="chip chip-violet shrink-0">{lead.score}</span>
                         ) : null}
                       </div>
                     </div>
@@ -398,24 +396,20 @@ export function PipelineClient() {
 
       {drawerId ? (
         <div data-testid="lead-drawer" className="fixed inset-0 z-40 flex justify-end">
-          <div className="absolute inset-0 bg-black/20" onClick={closeDrawer} aria-hidden="true" />
-          <aside className="relative flex h-full w-96 flex-col overflow-y-auto border-l border-zinc-200 bg-white p-5 shadow-xl">
+          <div className="absolute inset-0 bg-black/60" onClick={closeDrawer} aria-hidden="true" />
+          <aside className="relative flex h-full w-96 flex-col overflow-y-auto border-l border-border bg-surface-1 p-5 shadow-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-lg font-semibold text-zinc-900">
+                <div className="truncate text-lg font-semibold text-ink">
                   {drawerLead?.name ?? "Lead"}
                 </div>
                 {drawerLead ? (
-                  <div className="mt-0.5 truncate text-sm text-zinc-500">
+                  <div className="mt-0.5 truncate text-sm text-ink-3">
                     {[drawerLead.title, drawerLead.company?.name].filter(Boolean).join(" · ") || "—"}
                   </div>
                 ) : null}
               </div>
-              <button
-                data-testid="drawer-close"
-                onClick={closeDrawer}
-                className="rounded-md border border-zinc-300 px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-50"
-              >
+              <button data-testid="drawer-close" onClick={closeDrawer} className="btn btn-secondary">
                 Close
               </button>
             </div>
@@ -424,32 +418,27 @@ export function PipelineClient() {
               <div className="space-y-4">
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-zinc-500">Email</dt>
-                    <dd className="truncate text-right text-zinc-900">
+                    <dt className="text-ink-3">Email</dt>
+                    <dd className="truncate text-right text-ink">
                       {drawerLead.email ?? "—"}
-                      <span className="ml-1 text-xs text-zinc-400">({drawerLead.emailConfidence})</span>
+                      <span className="ml-1 text-xs text-ink-3">({drawerLead.emailConfidence})</span>
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-zinc-500">Stage</dt>
+                    <dt className="text-ink-3">Stage</dt>
                     <dd>
-                      <span
-                        data-testid="drawer-stage"
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_STYLES[drawerLead.stage]}`}
-                      >
+                      <span data-testid="drawer-stage" className={`chip ${STAGE_STYLES[drawerLead.stage]}`}>
                         {drawerLead.stage}
                       </span>
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-zinc-500">Score</dt>
-                    <dd className="text-right tabular-nums text-zinc-900">
-                      {drawerLead.score ?? "—"}
-                    </dd>
+                    <dt className="text-ink-3">Score</dt>
+                    <dd className="num text-right text-ink">{drawerLead.score ?? "—"}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-zinc-500">Updated</dt>
-                    <dd className="text-right text-zinc-900">
+                    <dt className="text-ink-3">Updated</dt>
+                    <dd className="num text-right text-ink">
                       {new Date(drawerLead.updatedAt).toLocaleDateString()}
                     </dd>
                   </div>
@@ -457,8 +446,8 @@ export function PipelineClient() {
 
                 {rationaleText(drawerLead.scoreRationale) ? (
                   <div>
-                    <div className="mb-1 text-xs font-semibold uppercase text-zinc-500">Score rationale</div>
-                    <p className="text-sm leading-relaxed text-zinc-700">
+                    <div className="micro mb-1">Score rationale</div>
+                    <p className="text-sm leading-relaxed text-ink-2">
                       {rationaleText(drawerLead.scoreRationale)}
                     </p>
                   </div>
@@ -466,17 +455,17 @@ export function PipelineClient() {
 
                 {drawerLead.notes ? (
                   <div>
-                    <div className="mb-1 text-xs font-semibold uppercase text-zinc-500">Notes</div>
-                    <p className="text-sm leading-relaxed text-zinc-700">{drawerLead.notes}</p>
+                    <div className="micro mb-1">Notes</div>
+                    <p className="text-sm leading-relaxed text-ink-2">{drawerLead.notes}</p>
                   </div>
                 ) : null}
 
-                <div className="flex items-center gap-2 border-t border-zinc-100 pt-4">
+                <div className="flex items-center gap-2 border-t border-border pt-4">
                   <select
                     data-testid="drawer-move-select"
                     value={drawerStage}
                     onChange={(e) => setDrawerStage(e.target.value as PipelineStage)}
-                    className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-700"
+                    className="field"
                   >
                     {STAGES.map((s) => (
                       <option key={s} value={s}>
@@ -493,21 +482,21 @@ export function PipelineClient() {
                         if (ok) setDrawerLead({ ...drawerLead, stage: drawerStage as PipelineStage });
                       });
                     }}
-                    className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn btn-primary"
                   >
                     Move
                   </button>
                   <Link
                     data-testid="drawer-open-full"
                     href={`/leads/${drawerLead.id}`}
-                    className="ml-auto text-sm text-sky-700 hover:underline"
+                    className="link ml-auto text-sm"
                   >
                     Open full page →
                   </Link>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Loading lead…</p>
+              <p className="text-sm text-ink-3">Loading lead…</p>
             )}
           </aside>
         </div>
