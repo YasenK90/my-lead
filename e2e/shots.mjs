@@ -38,7 +38,8 @@ if (!res.ok()) throw new Error(`login failed: ${res.status()} ${await res.text()
 
 const page = await ctx.newPage();
 page.on("pageerror", (e) => errors.push(`nav: ${e.message}`));
-page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+const onConsole = (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); };
+page.on("console", onConsole);
 
 let i = 1;
 for (const [route, name] of ROUTES) {
@@ -56,6 +57,18 @@ if (await firstLead.count()) {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}/${PREFIX}-${String(i).padStart(2, "0")}-lead-detail.png`, fullPage: true });
+}
+
+// 4. 404 page (themed not-found boundary)
+{
+  // the deliberate 404 navigation logs Chromium's expected "Failed to load resource" console error
+  page.off("console", onConsole);
+  const notFound = await page.goto(`${BASE}/no-such-page`, { waitUntil: "networkidle", timeout: 60000 });
+  if (!notFound || notFound.status() !== 404) throw new Error(`expected 404 status, got ${notFound?.status()}`);
+  const body = await page.textContent("body");
+  if (!body.includes("Page not found")) throw new Error("404 page missing 'Page not found' copy");
+  i += 1;
+  await page.screenshot({ path: `${OUT}/${PREFIX}-${String(i).padStart(2, "0")}-not-found.png`, fullPage: true });
 }
 
 await browser.close();
