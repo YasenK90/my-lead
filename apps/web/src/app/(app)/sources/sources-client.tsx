@@ -43,15 +43,14 @@ const PARAM_FIELDS: Record<
   ],
 };
 
-const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none";
-const label = "flex flex-col gap-1 text-sm font-medium text-zinc-700";
+const input = "field";
+const label = "flex flex-col gap-1 micro";
 
 const STATUS_STYLES: Record<JobRow["status"], string> = {
-  QUEUED: "bg-zinc-100 text-zinc-600",
-  RUNNING: "bg-amber-100 text-amber-700",
-  DONE: "bg-emerald-100 text-emerald-700",
-  FAILED: "bg-red-100 text-red-700",
+  QUEUED: "chip-neutral",
+  RUNNING: "chip-warn",
+  DONE: "chip-ok",
+  FAILED: "chip-bad",
 };
 
 async function fetchJobs(): Promise<JobRow[]> {
@@ -131,7 +130,7 @@ export function SourcesClient() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={launch} className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5">
+      <form onSubmit={launch} className="panel space-y-4 p-5">
         <div className="flex flex-wrap items-end gap-4">
           <label className={`${label} min-w-56`}>
             Adapter
@@ -165,50 +164,40 @@ export function SourcesClient() {
               />
             </label>
           ))}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="btn btn-primary">
             {submitting ? "Launching…" : "Run scrape"}
           </button>
         </div>
-        {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+        {formError ? <p className="error-box">{formError}</p> : null}
       </form>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
-          <header className="border-b border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900">
-            Jobs
-          </header>
+        <section className="panel overflow-hidden">
+          <header className="card-title border-b border-border px-4 py-3">Jobs</header>
           {jobs.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-zinc-500">No scrape jobs yet.</p>
+            <p className="px-4 py-6 text-sm text-ink-3">No scrape jobs yet.</p>
           ) : (
-            <ul className="divide-y divide-zinc-100">
+            <ul className="divide-y divide-border">
               {jobs.map((job) => (
                 <li key={job.id}>
                   <button
                     onClick={() => selectJob(job.id)}
-                    className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 ${
-                      selectedId === job.id ? "bg-zinc-50" : ""
+                    className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2 ${
+                      selectedId === job.id ? "bg-surface-2" : ""
                     }`}
                   >
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[job.status]}`}
-                    >
-                      {job.status}
-                    </span>
-                    <span className="flex-1 truncate text-sm text-zinc-800">{job.adapter}</span>
-                    <span className="text-xs text-zinc-500">
+                    <span className={`chip ${STATUS_STYLES[job.status]}`}>{job.status}</span>
+                    <span className="flex-1 truncate text-sm text-ink">{job.adapter}</span>
+                    <span className="text-xs text-ink-3">
                       {job.totalFound != null ? `${job.totalFound} found` : ""}
                       {job.ingested != null ? ` · ${job.ingested} ingested` : ""}
                     </span>
-                    <span className="text-xs text-zinc-400">
+                    <span className="num text-xs text-ink-3">
                       {new Date(job.createdAt).toLocaleString()}
                     </span>
                   </button>
                   {job.error ? (
-                    <p className="px-4 pb-2 text-xs text-red-600">{job.error}</p>
+                    <p className="px-4 pb-2 text-xs text-bad">{job.error}</p>
                   ) : null}
                 </li>
               ))}
@@ -216,25 +205,23 @@ export function SourcesClient() {
           )}
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white">
-          <header className="border-b border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900">
-            Log
-          </header>
+        <section className="panel">
+          <header className="card-title border-b border-border px-4 py-3">Log</header>
           {!selectedId ? (
-            <p className="px-4 py-6 text-sm text-zinc-500">Select a job to view its log.</p>
+            <p className="px-4 py-6 text-sm text-ink-3">Select a job to view its log.</p>
           ) : !detail || detail.id !== selectedId ? (
-            <p className="px-4 py-6 text-sm text-zinc-500">Loading…</p>
+            <p className="px-4 py-6 text-sm text-ink-3">Loading…</p>
           ) : detail.log.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-zinc-500">No log entries yet.</p>
+            <p className="px-4 py-6 text-sm text-ink-3">No log entries yet.</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-zinc-100 overflow-y-auto">
+            <ul className="max-h-96 divide-y divide-border overflow-y-auto">
               {detail.log.map((entry, i) => (
                 <li key={i} className="flex gap-3 px-4 py-2 text-xs">
-                  <span className="w-16 shrink-0 uppercase text-zinc-400">{entry.level}</span>
-                  <span className="flex-1 whitespace-pre-wrap break-words text-zinc-700">
+                  <span className="w-16 shrink-0 uppercase text-ink-3">{entry.level}</span>
+                  <span className="flex-1 whitespace-pre-wrap break-words text-ink-2">
                     {entry.msg}
                   </span>
-                  <span className="shrink-0 text-zinc-400">
+                  <span className="num shrink-0 text-ink-3">
                     {entry.ts ? new Date(entry.ts).toLocaleTimeString() : ""}
                   </span>
                 </li>
