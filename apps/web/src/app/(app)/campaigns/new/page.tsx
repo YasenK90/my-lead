@@ -22,16 +22,20 @@ export default function NewCampaignPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-900">New campaign</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Define targeting, copy templates, and send limits. Drafts are reviewed before anything is
-          scheduled.
-        </p>
-      </div>
-      <div className="rounded-lg border border-zinc-200 bg-white p-6">
-        <CampaignForm initial={CAMPAIGN_FORM_DEFAULTS} submitLabel="Create campaign" onSubmit={create} />
+    <main className="page">
+      <div className="max-w-3xl space-y-6">
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">New campaign</h1>
+            <p className="page-sub">
+              Define targeting, copy templates, and send limits. Drafts are reviewed before anything is
+              scheduled.
+            </p>
+          </div>
+        </div>
+        <div className="panel p-6">
+          <CampaignForm initial={CAMPAIGN_FORM_DEFAULTS} submitLabel="Create campaign" onSubmit={create} />
+        </div>
       </div>
     </main>
   );

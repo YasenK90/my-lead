@@ -27,9 +27,8 @@ export const CAMPAIGN_FORM_DEFAULTS: CampaignFormValues = {
   status: "DRAFT",
 };
 
-const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 focus:border-sky-500 focus:outline-none";
-const labelClass = "block text-xs font-medium uppercase text-zinc-500";
+const inputClass = "field w-full";
+const labelClass = "block micro";
 
 export function CampaignForm({
   initial,
@@ -81,9 +80,7 @@ export function CampaignForm({
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-      {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-      ) : null}
+      {error ? <p className="error-box">{error}</p> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
           <label className={labelClass} htmlFor="cf-name">
@@ -192,7 +189,7 @@ export function CampaignForm({
           onChange={(e) => set("bodyTemplate", e.target.value)}
           required
         />
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-ink-3">
           Tokens: {"{{first_name}}, {{last_name}}, {{company}}, {{title}}, {{email}}, {{domain}}, {{industry}}, {{location}}, {{website}}, {{sender_name}}, {{sender_address}}, {{unsubscribe_url}}"}
         </p>
       </div>
@@ -209,11 +206,7 @@ export function CampaignForm({
           placeholder={'{"days": [5, 10, 20, 30]}'}
         />
       </div>
-      <button
-        type="submit"
-        disabled={busy}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-      >
+      <button type="submit" disabled={busy} className="btn btn-primary">
         {busy ? "Saving…" : submitLabel}
       </button>
     </form>
