@@ -11,6 +11,9 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // Swap-constrained host: unbounded workers stall DB roundtrips past the 5s default.
+    maxWorkers: 4,
+    testTimeout: 20000,
     env: {
       AUTH_SECRET: "vitest-secret-long-enough",
       AUTH_PASSWORD: "vitest-password",
