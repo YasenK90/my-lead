@@ -1,0 +1,19 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "6d0f9a1b-0001-4c2d-8e3f-cccccccccccc",
+      "title": "Platform Engineer",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/6d0f9a1b",
+      "location": "San Francisco, CA",
+      "isListed": true
+    },
+    {
+      "id": "6d0f9a1b-0002-4c2d-8e3f-dddddddddddd",
+      "title": "Customer Success Manager",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/6d0f9a2b",
+      "location": {"name": "London, UK"},
+      "isListed": true
+    }
+  ]
+}

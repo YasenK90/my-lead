@@ -1,0 +1,19 @@
+{
+  "jobs": [
+    {
+      "id": 1234567,
+      "title": "Senior Backend Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1234567",
+      "location": {"name": "Remote - EU"},
+      "updated_at": "2026-09-01T10:00:00+00:00",
+      "metadata": []
+    },
+    {
+      "id": 7654321,
+      "title": "Growth Marketer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/7654321",
+      "location": {"name": "Berlin, Germany"},
+      "updated_at": "2026-09-15T08:30:00+00:00"
+    }
+  ]
+}

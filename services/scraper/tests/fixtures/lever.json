@@ -1,0 +1,15 @@
+[
+  {
+    "id": "b1f0c2d3-0001-4a6b-9c8d-aaaaaaaaaaaa",
+    "text": "Product Designer",
+    "hostedUrl": "https://jobs.lever.co/acme/b1f0c2d3",
+    "categories": {"location": "New York", "department": "Design", "commitment": "Full-time"},
+    "createdAt": 1757000000000
+  },
+  {
+    "id": "b1f0c2d3-0002-4a6b-9c8d-bbbbbbbbbbbb",
+    "text": "Data Analyst",
+    "hostedUrl": "https://jobs.lever.co/acme/b1f0c2d4",
+    "categories": {"location": "Remote", "department": "Data", "commitment": "Full-time"}
+  }
+]
