@@ -10,4 +10,5 @@ node_modules
 **/.ruff_cache
 .env
 **/.env
+e2e
 *.log
