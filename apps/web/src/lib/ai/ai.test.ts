@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { loadSettings } from "@/lib/settings";
 import { enrichLead } from "./enrich";
 import type { Provider } from "./providers";
 import {
@@ -262,6 +263,9 @@ describe("scoreLead with mocked provider", () => {
 
 describe("daily budget cap", () => {
   it("blocks the call before any provider invocation when today's spend is at the cap", async () => {
+    // Seed exactly the live cap: the setting is shared mutable state (E2E prep
+    // raises it), so a fixed amount can fall below it and never trigger.
+    const { "ai.budgetDailyUsd": cap } = await loadSettings();
     await db.aiRun.create({
       data: {
         provider: "openai",
@@ -271,7 +275,7 @@ describe("daily budget cap", () => {
         status: "SUCCEEDED",
         tokensIn: 1,
         tokensOut: 1,
-        costUsd: 10,
+        costUsd: cap,
       },
     });
 

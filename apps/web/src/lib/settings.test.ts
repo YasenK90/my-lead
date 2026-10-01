@@ -58,6 +58,7 @@ describe("settings save -> load roundtrip", () => {
 
   it("round-trips scalar settings without collapsing them to an object", async () => {
     const budgetKey = "ai.budgetDailyUsd";
+    const original = (await loadSettings())[budgetKey];
     try {
       await saveSettings({ "ai.budgetDailyUsd": 7 });
       const row = await db.setting.findUnique({ where: { key: budgetKey } });
@@ -65,7 +66,7 @@ describe("settings save -> load roundtrip", () => {
       expect((await loadSettings())[budgetKey]).toBe(7);
       expect((await getSettingsMasked())[budgetKey]).toBe(7);
     } finally {
-      await saveSettings({ "ai.budgetDailyUsd": 5 });
+      await saveSettings({ [budgetKey]: original });
     }
   });
 
