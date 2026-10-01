@@ -1,26 +1,364 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --bg: #0a0d12;
+  --surface-1: #111620;
+  --surface-2: #171d2a;
+  --surface-3: #1e2635;
+  --border: #242d3e;
+  --border-strong: #33405a;
+  --text: #e9ecf4;
+  --text-secondary: #98a2b8;
+  --text-muted: #606b82;
+  --solar: #ffa92e;
+  --solar-bright: #ffd166;
+  --solar-deep: #ff7a1a;
+  --solar-glow: rgba(255, 169, 46, 0.18);
+  --success: #3ddc97;
+  --warning: #fbbf24;
+  --danger: #ff6b6b;
+  --info: #7cb2ff;
+  --violet: #a78bfa;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-muted);
+  --color-solar: var(--solar);
+  --color-solar-bright: var(--solar-bright);
+  --color-solar-deep: var(--solar-deep);
+  --color-ok: var(--success);
+  --color-warn: var(--warning);
+  --color-bad: var(--danger);
+  --color-info: var(--info);
+  --color-tag: var(--violet);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--solar-glow);
+  color: var(--solar-bright);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--solar);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+
+  .micro {
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .page {
+    margin: 0 auto;
+    max-width: 72rem;
+    padding: 2rem 2.5rem 4rem;
+  }
+
+  .page-wide {
+    max-width: 90rem;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .page-title {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .page-sub {
+    margin-top: 0.25rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--solar);
+    color: #0a0d12;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--solar-bright);
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn-danger {
+    background: rgba(255, 107, 107, 0.12);
+    color: var(--danger);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(255, 107, 107, 0.2);
+  }
+
+  .field {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--text);
+    font-size: 13px;
+    padding: 0.5rem 0.7rem;
+    transition: border-color 0.15s ease;
+  }
+
+  .field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .field:hover {
+    border-color: var(--border-strong);
+  }
+
+  .field:focus {
+    border-color: var(--solar);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--solar-glow);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .chip-ok {
+    background: rgba(61, 220, 151, 0.12);
+    border-color: rgba(61, 220, 151, 0.32);
+    color: var(--success);
+  }
+
+  .chip-warn {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.32);
+    color: var(--warning);
+  }
+
+  .chip-bad {
+    background: rgba(255, 107, 107, 0.12);
+    border-color: rgba(255, 107, 107, 0.35);
+    color: var(--danger);
+  }
+
+  .chip-info {
+    background: rgba(124, 178, 255, 0.12);
+    border-color: rgba(124, 178, 255, 0.32);
+    color: var(--info);
+  }
+
+  .chip-violet {
+    background: rgba(167, 139, 250, 0.12);
+    border-color: rgba(167, 139, 250, 0.32);
+    color: var(--violet);
+  }
+
+  .chip-neutral {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .chip-solar {
+    background: rgba(255, 169, 46, 0.12);
+    border-color: rgba(255, 169, 46, 0.35);
+    color: var(--solar);
+  }
+
+  .table-shell {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-1);
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tbody tr:hover td {
+    background: var(--surface-2);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .link {
+    color: var(--info);
+    text-decoration: none;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .error-box {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    color: var(--danger);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 13px;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-left: 2px solid transparent;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .sidebar-link:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .sidebar-link-active {
+    background: rgba(255, 169, 46, 0.1);
+    border-left-color: var(--solar);
+    color: var(--solar-bright);
+  }
+
+  .sidebar-link-active:hover {
+    background: rgba(255, 169, 46, 0.14);
+    color: var(--solar-bright);
+  }
 }
