@@ -26,7 +26,7 @@ A single-user, full-loop lead generation system: discover leads from job boards 
  │   │ (boards,  │  │  :5432   │  │  :6379   │ │pit  │   └────┬─────┘       │
  │   │  sites)   │  └──────────┘  └──────────┘ │:1025│        │             │
  │   └───────────┘                            │ SMTP│   SMTP ◄┘  IMAP ►     │
- │                                            └─────┘   (your provider)     │
+ │                                            └─────┘   (greenmail/IMAP)    │
  └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -38,6 +38,7 @@ A single-user, full-loop lead generation system: discover leads from job boards 
 | `postgres` | Primary data store (Prisma) | 5432 |
 | `redis`    | BullMQ queues | 6379 |
 | `mailpit`  | Local SMTP sink + message UI for development | 1025 (SMTP), 8025 (UI) |
+| `greenmail` | Local IMAP mailbox for reply-poll testing (E2E) | 13143 (IMAP), 18080 (UI) |
 
 **Data flow:** Sources page → `POST /api/sources` → `ScrapeJob` row + `scrape-orchestrate` queue → worker polls the scraper service → adapter results ingested into `Lead`/`LeadSourceRecord` → AI enrich + score jobs → campaign drafts → human review/approve → send jobs over SMTP → replies fetched over IMAP and matched back to leads (stage `REPLIED`) → Analytics dashboard reads DB aggregates + BullMQ job state.
 
@@ -55,7 +56,7 @@ Then configure in **Settings** (stored encrypted in the database, not in `.env`)
 
 1. **AI** — at least one provider key (OpenAI / Anthropic / Google) and the daily AI budget. Without a key, enrich/score/copy runs fail visibly in *Analytics → Job status*.
 2. **Sending (SMTP)** — host/port/credentials + *From* identity. For local testing point at the bundled Mailpit: host `mailpit` (from inside a container) or `localhost` (from your host), port `1025`, no auth; browse captured mail at http://localhost:8025.
-3. **Replies (IMAP)** — a real IMAP mailbox for reply polling. Mailpit is SMTP-only; local reply detection needs a real IMAP server.
+3. **Replies (IMAP)** — an IMAP mailbox for reply polling. Mailpit is SMTP-only; for local testing use the bundled GreenMail (host `greenmail` port `3143` inside compose, `localhost` `13143` from your host, any credentials — the E2E suite uses `e2e`/`e2e`), or connect a real mailbox.
 4. **Footer identity** — sender name + postal address, and the **unsubscribe base URL** (e.g. `http://localhost:3000`). Required before any real send — see [docs/deliverability.md](docs/deliverability.md).
 
 ## Local development
@@ -64,7 +65,7 @@ Then configure in **Settings** (stored encrypted in the database, not in `.env`)
 pnpm install
 cp .env.example .env          # DATABASE_URL/REDIS_URL default to localhost
 
-docker compose up -d postgres redis mailpit     # infra only
+docker compose up -d postgres redis mailpit greenmail     # infra only
 pnpm db:migrate                                # prisma migrate dev
 pnpm dev                                       # web on :3000
 pnpm worker                                     # BullMQ workers + reply poller
@@ -106,7 +107,7 @@ AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer ide
 - **First page load in dev takes ~60–90s** — Next.js compiles the route on first hit; subsequent loads are fast. Production builds don't have this.
 - **AI tasks fail with `provider: API key not configured`** — set a provider key in *Settings → AI*. Failures are surfaced, not swallowed: see *Analytics → Job status* (failed jobs are retained, capped at the 100 most recent per queue).
 - **Leads stay `QUEUED` / scrape jobs stay `QUEUED`** — the worker isn't running (`pnpm worker`), or Redis is unreachable.
-- **Reply detection never fires** — IMAP is not configured (Settings) or the worker's 60s poll loop can't reach the mailbox. The bundled Mailpit has no usable IMAP for this; use a real mailbox.
+- **Reply detection never fires** — IMAP is not configured (Settings) or the worker's 60s poll loop can't reach the mailbox. The bundled Mailpit has no usable IMAP for this; point Settings at the bundled GreenMail or a real mailbox.
 - **Compose fails with `set AUTH_SECRET in .env`** — `.env` is missing or lacks `AUTH_SECRET`/`AUTH_PASSWORD`; compose enforces both.
 - **SMTP test fails from the web container** — inside compose use host `mailpit` port `1025`, not `localhost` (localhost is the container itself).
 - **Port already in use** — the stack needs 3000 (web), 5432 (postgres), 6379 (redis), 8000 (scraper), 8025/1025 (mailpit), 13025/13143/18080 (greenmail).
