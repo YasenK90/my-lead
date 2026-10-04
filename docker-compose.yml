@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: leadgen
       POSTGRES_PASSWORD: leadgen
@@ -17,6 +18,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "6379:6379"
     healthcheck:
@@ -27,6 +29,7 @@ services:
 
   mailpit:
     image: axllent/mailpit:latest
+    restart: unless-stopped
     ports:
       - "8025:8025" # web UI
       - "1025:1025" # SMTP
@@ -39,6 +42,7 @@ services:
   # Inbound IMAP target for reply polling; services reach it as `greenmail:3143`.
   greenmail:
     image: greenmail/standalone
+    restart: unless-stopped
     environment:
       GREENMAIL_USERS: e2e:e2e:e2e@test.local
       # Java reads a bare -Dgreenmail.auth.disabled (the image default) as false, so auth stays on
@@ -53,6 +57,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
     command: sh -c "cd apps/web && node node_modules/prisma/build/index.js migrate deploy && exec node node_modules/next/dist/bin/next start"
     environment:
       DATABASE_URL: postgres://leadgen:leadgen@postgres:5432/leadgen
@@ -89,6 +94,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
     command: sh -c "cd apps/web && exec node_modules/.bin/tsx src/workers/index.ts"
     environment:
       DATABASE_URL: postgres://leadgen:leadgen@postgres:5432/leadgen
@@ -115,6 +121,7 @@ services:
     build:
       context: services/scraper
       dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - "8000:8000"
     healthcheck:
