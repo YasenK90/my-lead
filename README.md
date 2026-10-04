@@ -100,7 +100,7 @@ AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer ide
 | `pnpm worker` | run the BullMQ worker in the foreground |
 | `uv run --project services/scraper pytest services/scraper/tests` | scraper test suite |
 | `uv run --project services/scraper ruff check services/scraper` | scraper linter |
-| `cd e2e && pnpm prep && pnpm test` | full 27-check E2E suite against the compose stack (see [e2e/README.md](e2e/README.md)) |
+| `cd e2e && pnpm prep && pnpm test` | full 29-check E2E suite against the compose stack (see [e2e/README.md](e2e/README.md)) |
 
 ## Troubleshooting
 
@@ -115,6 +115,7 @@ AI provider keys, SMTP/IMAP credentials, the AI daily budget, and the footer ide
 
 ## Documentation
 
+- [docs/project-state.md](docs/project-state.md) — current project status, full feature inventory, and verification evidence
 - [docs/deliverability.md](docs/deliverability.md) — SPF/DKIM/DMARC setup, warmup strategy, CAN-SPAM checklist mapped to system features
 - [docs/adapters.md](docs/adapters.md) — how to add a source adapter (Python service + web registration) with a worked example
 - [e2e/README.md](e2e/README.md) — running the end-to-end suite (mock AI, fixture site, Mailpit, GreenMail)
