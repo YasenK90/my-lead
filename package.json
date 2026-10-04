@@ -12,6 +12,6 @@
     "db:migrate": "pnpm --filter web exec prisma migrate dev",
     "db:seed": "pnpm --filter web exec prisma db seed",
     "db:smoke": "pnpm --filter web exec tsx prisma/smoke.ts",
-    "gate": "pnpm lint && pnpm tsc && pnpm test"
+    "gate": "pnpm --filter web exec next typegen && pnpm lint && pnpm tsc && pnpm test"
   }
 }
