@@ -106,6 +106,27 @@ try {
   check("login", (await loginResponse).status() === 200);
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 });
 
+  const smtpTest = await page.evaluate(async () =>
+    (
+      await fetch("/api/settings/test", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: "smtp" }),
+      })
+    ).json(),
+  );
+  const imapTest = await page.evaluate(async () =>
+    (
+      await fetch("/api/settings/test", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: "imap" }),
+      })
+    ).json(),
+  );
+  check("settings SMTP test OK", smtpTest.ok === true, smtpTest.error ?? smtpTest.message ?? "");
+  check("settings IMAP test OK", imapTest.ok === true, imapTest.error ?? imapTest.message ?? "");
+
   // ── scrape (fixture mode) ─────────────────────────────────────────────
   await page.goto(`${BASE}/sources`, { waitUntil: "domcontentloaded", timeout: 90000 });
   await waitText(/Adapter/, 90000);

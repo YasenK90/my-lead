@@ -1,7 +1,7 @@
 # End-to-end tests
 
 Drives the full compose stack through scrape → enrich → score → draft → send →
-reply → classify → unsubscribe → suppression (27 checks) using a local mock AI
+reply → classify → unsubscribe → suppression (29 checks) using a local mock AI
 server, a fixture website, Mailpit (outbound) and GreenMail (inbound).
 
 ## Prerequisites
@@ -19,7 +19,7 @@ server, a fixture website, Mailpit (outbound) and GreenMail (inbound).
 ```sh
 python3 mock-ai.py &          # deterministic AI responses on :19000
 pnpm prep                     # E2E settings: mail hosts, footer, budget
-pnpm test                     # 27 checks; artifacts land in e2e/out/
+pnpm test                     # 29 checks; artifacts land in e2e/out/
 ```
 
 `pnpm shots` captures UI screenshots of every page (env: `BASE`, `OUT`,
